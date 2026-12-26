@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,36 +8,63 @@
 <style>
 body {
   font-family: Arial, sans-serif;
-  background: #f1f5f9;
+  background: #eef2ff;
+  padding: 15px;
   text-align: center;
-  padding: 25px;
 }
 .container {
-  background: white;
-  padding: 25px;
-  border-radius: 15px;
-  max-width: 500px;
+  max-width: 600px;
   margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
 }
 h1 { color: #2563eb; }
 button {
   background: #2563eb;
   color: white;
+  border: 0;
   padding: 12px 20px;
-  border: none;
+  margin: 8px;
   border-radius: 8px;
-  margin: 10px;
+}
+#page {
+  background: #f8fafc;
+  padding: 15px;
+  margin-top: 15px;
+  min-height: 100px;
+  text-align: left;
+  white-space: pre-wrap;
+}
+#translation {
+  direction: rtl;
+  text-align: right;
+  background: #eff6ff;
+  padding: 15px;
+  margin-top: 15px;
+  line-height: 2;
 }
 </style>
 </head>
 <body>
 <div class="container">
-<h1>Smart PDF Reader AI</h1>
-<p>Your Personal PDF Reading Assistant</p>
-<input type="file" accept=".pdf">
-<br>
-<button onclick="alert('PDF Reader is ready!')">Start Reading</button>
-<p>English to Urdu PDF Assistant</p>
+<h1>📚 Smart PDF Reader AI</h1>
+<p>Upload your English PDF book</p>
+
+<input type="file" id="pdfFile" accept=".pdf">
+
+<div id="page">Your PDF text will appear here.</div>
+
+<button onclick="alert('PDF reading system will be connected next!')">
+Read PDF
+</button>
+
+<h2>اردو ترجمہ</h2>
+<div id="translation">
+یہاں آپ کا اردو ترجمہ آئے گا۔
+</div>
+
+<p>English to Urdu Translation</p>
 </div>
 </body>
 </html>
