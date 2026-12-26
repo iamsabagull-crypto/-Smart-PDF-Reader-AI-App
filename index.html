@@ -3,47 +3,17 @@
 <html lang="ur">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart PDF Reader AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #eef2ff;
-  padding: 15px;
-  text-align: center;
-}
-.container {
-  max-width: 600px;
-  margin: auto;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-}
-h1 { color: #2563eb; }
-button {
-  background: #2563eb;
-  color: white;
-  border: 0;
-  padding: 12px 20px;
-  margin: 8px;
-  border-radius: 8px;
-}
-#page {
-  background: #f8fafc;
-  padding: 15px;
-  margin-top: 15px;
-  min-height: 100px;
-  text-align: left;
-  white-space: pre-wrap;
-}
-#translation {
-  direction: rtl;
-  text-align: right;
-  background: #eff6ff;
-  padding: 15px;
-  margin-top: 15px;
-  line-height: 2;
-}
+body{font-family:Arial;background:#eef2ff;padding:15px;text-align:center}
+.container{max-width:650px;margin:auto;background:white;padding:20px;border-radius:15px}
+h1{color:#2563eb}
+button{background:#2563eb;color:white;border:0;padding:12px 18px;border-radius:8px;margin:6px}
+#output{background:#f1f5f9;padding:15px;margin-top:15px;text-align:left;white-space:pre-wrap;line-height:1.7}
+#translation{direction:rtl;text-align:right;line-height:2;background:#eff6ff;padding:15px;margin-top:15px}
+canvas{max-width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -51,20 +21,75 @@ button {
 <h1>📚 Smart PDF Reader AI</h1>
 <p>Upload your English PDF book</p>
 
-<input type="file" id="pdfFile" accept=".pdf">
+<input type="file" id="file" accept="application/pdf">
 
-<div id="page">Your PDF text will appear here.</div>
+<p id="status">Choose your PDF file</p>
 
-<button onclick="alert('PDF reading system will be connected next!')">
-Read PDF
-</button>
+<h3>PDF Page</h3>
+<canvas id="canvas"></canvas>
 
-<h2>اردو ترجمہ</h2>
-<div id="translation">
-یہاں آپ کا اردو ترجمہ آئے گا۔
+<div>
+<button onclick="changePage(-1)">Previous</button>
+<span id="number">0 / 0</span>
+<button onclick="changePage(1)">Next</button>
 </div>
 
-<p>English to Urdu Translation</p>
+<h3>English Text</h3>
+<div id="output">Your PDF text will appear here.</div>
+
+<h3>اردو ترجمہ</h3>
+<div id="translation">اردو ترجمہ یہاں آئے گا۔</div>
+
 </div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let pdfDoc=null;
+let pageNum=1;
+
+document.getElementById('file').addEventListener('change',async function(e){
+const file=e.target.files[0];
+if(!file)return;
+
+document.getElementById('status').textContent='Loading PDF...';
+
+try{
+const data=await file.arrayBuffer();
+pdfDoc=await pdfjsLib.getDocument({data}).promise;
+pageNum=1;
+await renderPage();
+document.getElementById('status').textContent='PDF Loaded Successfully!';
+}catch(err){
+document.getElementById('status').textContent='PDF could not be opened.';
+console.error(err);
+}
+});
+
+async function renderPage(){
+if(!pdfDoc)return;
+const page=await pdfDoc.getPage(pageNum);
+const viewport=page.getViewport({scale:1.3});
+const canvas=document.getElementById('canvas');
+const context=canvas.getContext('2d');
+canvas.width=viewport.width;
+canvas.height=viewport.height;
+await page.render({canvasContext:context,viewport}).promise;
+
+const content=await page.getTextContent();
+const text=content.items.map(item=>item.str).join(' ');
+document.getElementById('output').textContent=text||'No selectable text found on this page.';
+document.getElementById('number').textContent=pageNum+' / '+pdfDoc.numPages;
+}
+
+async function changePage(step){
+if(!pdfDoc)return;
+const next=pageNum+step;
+if(next<1||next>pdfDoc.numPages)return;
+pageNum=next;
+await renderPage();
+}
+</script>
 </body>
 </html>
